@@ -16,6 +16,7 @@ class TicketService {
     required String studentEmail,
     required String subject,
     required String description,
+    String? priority,
     File? attachment,
   }) async {
     Map<String, dynamic> fields = {
@@ -24,6 +25,11 @@ class TicketService {
       "subject": subject,
       "description": description,
     };
+
+    final normalizedPriority = priority?.trim().toLowerCase() ?? "";
+    if (normalizedPriority.isNotEmpty) {
+      fields["priority"] = normalizedPriority;
+    }
 
     final response = attachment != null
         ? await ApiClient.postMultipart(
@@ -40,18 +46,28 @@ class TicketService {
   /// ================================
   /// ✅ GET ALL TICKETS
   /// ================================
-  static Future<List<TicketModel>> getTickets({required int studentId}) async {
+  static Future<List<TicketModel>> getTickets({
+    required int studentId,
+    String? priority,
+  }) async {
     List<TicketModel> allTickets = [];
     int currentPage = 1;
     bool hasNext = true;
 
+    final normalizedPriority = priority?.trim().toLowerCase() ?? "";
+
     while (hasNext) {
+      final queryParams = <String, dynamic>{
+        'student_id': studentId,
+        'page': currentPage,
+      };
+      if (normalizedPriority.isNotEmpty) {
+        queryParams['priority'] = normalizedPriority;
+      }
+
       final response = await ApiClient.get(
         ApiEndpoints.getTickets,
-        queryParameters: {
-          'student_id': studentId,
-          'page': currentPage,
-        },
+        queryParameters: queryParams,
       );
 
       print("🔥 FULL TICKETS RESPONSE (Page $currentPage): $response");

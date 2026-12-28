@@ -1057,6 +1057,34 @@ class _CreateFormCard extends StatelessWidget {
                 }),
                 const SizedBox(height: 14),
 
+                // Priority Dropdown
+                _FieldLabel(label: 'Priority', color: subTextColor),
+                const SizedBox(height: 6),
+                Obx(
+                  () => DropdownButtonFormField<String>(
+                    value: controller.selectedPriority.value,
+                    dropdownColor: surfaceColor,
+                    icon: const _GradientIcon(
+                      Icons.expand_more_rounded,
+                      size: 20,
+                    ),
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14,
+                      color: textColor,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    decoration: _inputDeco(label: 'Select priority'),
+                    items: TicketController.priorityOptions.map((opt) {
+                      return DropdownMenuItem<String>(
+                        value: opt.key,
+                        child: Text(opt.value),
+                      );
+                    }).toList(),
+                    onChanged: (value) => controller.setPriority(value),
+                  ),
+                ),
+                const SizedBox(height: 14),
+
                 // Attachment
                 _FieldLabel(
                   label: 'Attachment (optional)',
@@ -1658,10 +1686,42 @@ class _TicketCard extends StatelessWidget {
     }
   }
 
+  Color _priorityColor(String priority) {
+    switch (priority.toLowerCase()) {
+      case 'urgent':
+        return Colors.redAccent;
+      case 'high':
+        return Colors.deepOrange;
+      case 'medium':
+        return Colors.amber;
+      case 'low':
+        return Colors.teal;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  String _priorityLabel(String priority) {
+    switch (priority.toLowerCase()) {
+      case 'urgent':
+        return 'Urgent';
+      case 'high':
+        return 'High';
+      case 'medium':
+        return 'Medium';
+      case 'low':
+        return 'Low';
+      default:
+        return priority.isEmpty ? 'Medium' : priority;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final status = ticket.status as String;
+    final priority = (ticket.priority as String?) ?? 'medium';
     final color = _statusColor(status);
+    final priorityColor = _priorityColor(priority);
 
     return GestureDetector(
       onTap: onTap,
@@ -1750,6 +1810,29 @@ class _TicketCard extends StatelessWidget {
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: color,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ),
+
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: priorityColor.withOpacity(0.10),
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(
+                                color: priorityColor.withOpacity(0.22),
+                              ),
+                            ),
+                            child: Text(
+                              _priorityLabel(priority).toUpperCase(),
+                              style: GoogleFonts.plusJakartaSans(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: priorityColor,
                                 letterSpacing: 0.5,
                               ),
                             ),

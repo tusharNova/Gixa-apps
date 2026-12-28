@@ -56,6 +56,8 @@ class RegisterController extends GetxController {
   final ugCourses = <String, List<CourseModel>>{}.obs;
   final pgCourses = <String, List<CourseModel>>{}.obs;
   final ugCourseList = <CourseModel>[].obs;
+  final statewiseUgCoursesById = <int, List<CourseModel>>{}.obs;
+  final statewiseUgCoursesByName = <String, List<CourseModel>>{}.obs;
   final pgCourseList = <CourseModel>[].obs; // NEW
   final statewisePgCourses = <String, List<CourseModel>>{}.obs; // NEW
   final availableCourses = <CourseModel>[].obs;
@@ -168,6 +170,18 @@ class RegisterController extends GetxController {
     await _predictRankForScore(score);
   }
 
+  static const Set<String> _excludedRegistrationStates = {'mcc', 'aaccc'};
+
+  static List<StateModel> filterRegistrationStates(List<StateModel> rawStates) {
+    return rawStates
+        .where(
+          (s) => !_excludedRegistrationStates.contains(
+            s.name.trim().toLowerCase(),
+          ),
+        )
+        .toList();
+  }
+
   Future<void> loadMasters() async {
     try {
       isMasterLoading.value = true;
@@ -183,7 +197,8 @@ class RegisterController extends GetxController {
       print("\n📊 STATEWISE CATEGORY RAW:");
       print(data['statewise_categories']);
 
-      states.assignAll(data['states'] ?? []);
+      final rawStates = List<StateModel>.from(data['states'] ?? []);
+      states.assignAll(filterRegistrationStates(rawStates));
       masterCategories.assignAll(data['categories'] ?? []);
 
       ugCourses.assignAll(
@@ -195,6 +210,16 @@ class RegisterController extends GetxController {
       );
 
       ugCourseList.assignAll(data['courses_for_ug'] ?? <CourseModel>[]);
+      statewiseUgCoursesById.assignAll(
+        Map<int, List<CourseModel>>.from(
+          data['statewise_courses_for_ug_by_id'] ?? {},
+        ),
+      );
+      statewiseUgCoursesByName.assignAll(
+        Map<String, List<CourseModel>>.from(
+          data['statewise_courses_for_ug'] ?? {},
+        ),
+      );
       pgCourseList.assignAll(data['courses_for_pg'] ?? <CourseModel>[]); // NEW
       
       final Map<String, List<CourseModel>> swPg = 
@@ -294,6 +319,10 @@ class RegisterController extends GetxController {
 
   void updateCategoriesByState(StateModel state) {
     selectedState.value = state;
+    selectedCourseName.value = null;
+    selectedCourseCategory.value = null;
+    selectedCourse.value = null;
+    selectedSpecialty.value = null;
     _refreshAvailableCourses();
 
     MapEntry<String, List<String>>? entry;
@@ -444,6 +473,19 @@ class RegisterController extends GetxController {
 
   void _refreshAvailableCourses() {
     if (selectedCourseLevel.value == CourseLevel.ug) {
+      final state = selectedState.value;
+      if (state != null) {
+        final byId = statewiseUgCoursesById[state.id];
+        if (byId != null) {
+          availableCourses.assignAll(byId);
+          return;
+        }
+        final byName = statewiseUgCoursesByName[state.name.trim().toLowerCase()];
+        if (byName != null) {
+          availableCourses.assignAll(byName);
+          return;
+        }
+      }
       availableCourses.assignAll(_ugCoursesForSelection);
       return;
     }
@@ -507,6 +549,9 @@ class RegisterController extends GetxController {
           firstName: request.firstName,
           airRank: request.allIndiaRank,
           onContinue: () {
+            if (Get.isDialogOpen ?? false) {
+              Get.back();
+            }
             Get.offAllNamed(AppRoutes.mainNav);
             Future.microtask(() async {
               try {

@@ -58,6 +58,33 @@ class RegisterMasterApi {
             .map((e) => CourseModel.fromJson(e))
             .toList();
 
+    /// 🔹 STATEWISE COURSES FOR UG
+    final Map<int, List<CourseModel>> statewiseUgCoursesById = {};
+    final Map<String, List<CourseModel>> statewiseUgCoursesByName = {};
+    final List<dynamic> rawStatewiseUgCourses =
+        response['statewise_courses_for_ug'] as List<dynamic>? ?? [];
+    for (var stateItem in rawStatewiseUgCourses) {
+      if (stateItem is! Map<String, dynamic>) continue;
+      final dynamic rawStateId = stateItem['state_id'];
+      final int? stateId = rawStateId is int
+          ? rawStateId
+          : int.tryParse(rawStateId?.toString() ?? '');
+      final String stateName = (stateItem['state'] ?? '').toString().trim();
+
+      final List<CourseModel> parsedCourses =
+          (stateItem['courses'] as List<dynamic>? ?? [])
+              .whereType<Map<String, dynamic>>()
+              .map((c) => CourseModel.fromJson(c))
+              .toList();
+
+      if (stateId != null) {
+        statewiseUgCoursesById[stateId] = parsedCourses;
+      }
+      if (stateName.isNotEmpty) {
+        statewiseUgCoursesByName[stateName.toLowerCase()] = parsedCourses;
+      }
+    }
+
     /// 🔹 COURSES FOR PG (NEW)
     final List<CourseModel> coursesForPg = [];
     final List<dynamic> rawPgCourses =
@@ -137,6 +164,8 @@ class RegisterMasterApi {
       'rounds': rounds,
       'courses': courses,
       'courses_for_ug': coursesForUg,
+      'statewise_courses_for_ug_by_id': statewiseUgCoursesById,
+      'statewise_courses_for_ug': statewiseUgCoursesByName,
       'courses_for_pg': coursesForPg,
       'statewise_courses_for_pg': statewiseCoursesForPg,
 

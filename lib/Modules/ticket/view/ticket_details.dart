@@ -41,6 +41,21 @@ class TicketDetailsView extends StatelessWidget {
     }
   }
 
+  Color _priorityColor(String priority) {
+    switch (priority.toLowerCase()) {
+      case "urgent":
+        return Colors.redAccent;
+      case "high":
+        return Colors.deepOrange;
+      case "medium":
+        return Colors.amber;
+      case "low":
+        return Colors.teal;
+      default:
+        return Colors.grey;
+    }
+  }
+
   IconData _statusIcon(String status) {
     switch (status.toLowerCase()) {
       case "open":
@@ -216,6 +231,21 @@ class TicketDetailsView extends StatelessWidget {
 
                                         textColor: statusColor,
                                       ),
+
+                                      if (ticket.priority.trim().isNotEmpty)
+                                        _MetaChip(
+                                          label: ticket.priority
+                                              .trim()
+                                              .toUpperCase(),
+
+                                          backgroundColor: _priorityColor(
+                                            ticket.priority,
+                                          ).withOpacity(0.12),
+
+                                          textColor: _priorityColor(
+                                            ticket.priority,
+                                          ),
+                                        ),
 
                                       if (ticket.ticketNumber.isNotEmpty)
                                         _MetaChip(

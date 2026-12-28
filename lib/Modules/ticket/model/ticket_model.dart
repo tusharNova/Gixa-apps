@@ -7,22 +7,31 @@ class TicketResponseModel {
 
   final String status;
 
+  final String priority;
+
   TicketResponseModel({
     required this.id,
     required this.subject,
     required this.description,
     required this.status,
+    required this.priority,
   });
 
   factory TicketResponseModel.fromJson(Map<String, dynamic> json) {
+    final data = json['data'] is Map<String, dynamic>
+        ? json['data'] as Map<String, dynamic>
+        : json;
+
     return TicketResponseModel(
-      id: json['id'] ?? 0,
+      id: data['id'] ?? json['id'] ?? 0,
 
-      subject: json['subject'] ?? "",
+      subject: (data['subject'] ?? json['subject'] ?? "").toString(),
 
-      description: json['description'] ?? "",
+      description: (data['description'] ?? json['description'] ?? "").toString(),
 
-      status: json['status'] ?? "Open",
+      status: (data['status'] ?? json['status'] ?? "Open").toString(),
+
+      priority: (data['priority'] ?? json['priority'] ?? "medium").toString(),
     );
   }
 }
@@ -42,6 +51,8 @@ class TicketModel {
 
   final String status;
 
+  final String priority;
+
   final String createdAt;
 
   TicketModel({
@@ -50,6 +61,7 @@ class TicketModel {
     required this.subject,
     required this.description,
     required this.status,
+    required this.priority,
     required this.createdAt,
   });
 
@@ -57,15 +69,17 @@ class TicketModel {
     return TicketModel(
       id: json['id'] ?? 0,
 
-      ticketNumber: json['ticket_number'] ?? "",
+      ticketNumber: (json['ticket_number'] ?? "").toString(),
 
-      subject: json['subject'] ?? "",
+      subject: (json['subject'] ?? "").toString(),
 
-      description: json['description'] ?? "",
+      description: (json['description'] ?? "").toString(),
 
-      status: json['status'] ?? "",
+      status: (json['status'] ?? "").toString(),
 
-      createdAt: json['created_at'] ?? "",
+      priority: (json['priority'] ?? "medium").toString(),
+
+      createdAt: (json['created_at'] ?? "").toString(),
     );
   }
 }

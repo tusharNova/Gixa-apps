@@ -40,7 +40,15 @@ class TicketController extends GetxController {
 
   static const String othersOption = "Others";
 
+  static const List<MapEntry<String, String>> priorityOptions = [
+    MapEntry('low', 'Low'),
+    MapEntry('medium', 'Medium'),
+    MapEntry('high', 'High'),
+    MapEntry('urgent', 'Urgent'),
+  ];
+
   var selectedSubjectOption = technicalIssueOption.obs;
+  var selectedPriority = 'medium'.obs;
   var subject = "".obs;
   var description = "".obs;
   var errorMessage = "".obs;
@@ -179,6 +187,8 @@ class TicketController extends GetxController {
         subject: finalSubject,
 
         description: description.value.trim(),
+
+        priority: selectedPriority.value,
 
         attachment: selectedAttachments.isNotEmpty
             ? selectedAttachments.first
@@ -405,9 +415,15 @@ class TicketController extends GetxController {
 
   void clearForm() {
     selectedSubjectOption.value = technicalIssueOption;
+    selectedPriority.value = 'medium';
     subject.value = technicalIssueOption;
     description.value = "";
     selectedAttachments.clear();
+  }
+
+  void setPriority(String? value) {
+    if (value == null || value.trim().isEmpty) return;
+    selectedPriority.value = value.trim().toLowerCase();
   }
 
   bool get isOtherSubjectSelected =>

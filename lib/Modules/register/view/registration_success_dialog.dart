@@ -1,7 +1,8 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
-class RegistrationSuccessDialog extends StatelessWidget {
+class RegistrationSuccessDialog extends StatefulWidget {
   final String firstName;
   final int airRank;
   final VoidCallback onContinue;
@@ -14,10 +15,38 @@ class RegistrationSuccessDialog extends StatelessWidget {
   }) : super(key: key);
 
   @override
+  State<RegistrationSuccessDialog> createState() =>
+      _RegistrationSuccessDialogState();
+}
+
+class _RegistrationSuccessDialogState extends State<RegistrationSuccessDialog> {
+  Timer? _autoCloseTimer;
+  bool _hasContinued = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _autoCloseTimer = Timer(const Duration(seconds: 3), _handleContinue);
+  }
+
+  void _handleContinue() {
+    if (!mounted || _hasContinued) return;
+    _hasContinued = true;
+    _autoCloseTimer?.cancel();
+    widget.onContinue();
+  }
+
+  @override
+  void dispose() {
+    _autoCloseTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        onContinue();
+        _handleContinue();
         return false;
       },
       child: BackdropFilter(
@@ -26,7 +55,7 @@ class RegistrationSuccessDialog extends StatelessWidget {
           child: Material(
             color: Colors.transparent,
             child: GestureDetector(
-              onTap: onContinue,
+              onTap: _handleContinue,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(24),
                 child: Image.asset(

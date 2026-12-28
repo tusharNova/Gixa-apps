@@ -449,30 +449,60 @@ class _NotificationCard extends StatelessWidget {
                         onTap: () {
                           showDialog(
                             context: context,
-                            builder: (ctx) => Dialog(
-                              backgroundColor: Colors.transparent,
-                              insetPadding: const EdgeInsets.all(10),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  InteractiveViewer(
-                                    child: Image.network(
-                                      notification.attachment,
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: 10,
-                                    right: 10,
-                                    child: IconButton(
-                                      icon: const Icon(
-                                        Icons.close,
-                                        color: Colors.white,
-                                        size: 30,
+                            useSafeArea: false,
+                            barrierColor: Colors.black,
+                            builder: (ctx) => Dialog.fullscreen(
+                              backgroundColor: Colors.black,
+                              child: SafeArea(
+                                child: Column(
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 8,
                                       ),
-                                      onPressed: () => Navigator.pop(ctx),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.end,
+                                        children: [
+                                          IconButton(
+                                            style: IconButton.styleFrom(
+                                              backgroundColor:
+                                                  Colors.white12,
+                                              foregroundColor: Colors.white,
+                                            ),
+                                            icon: const Icon(
+                                              Icons.close,
+                                              size: 24,
+                                            ),
+                                            onPressed: () =>
+                                                Navigator.pop(ctx),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                    Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                          16,
+                                          0,
+                                          16,
+                                          24,
+                                        ),
+                                        child: Center(
+                                          child: InteractiveViewer(
+                                            minScale: 0.5,
+                                            maxScale: 4.0,
+                                            child: Image.network(
+                                              notification.attachment,
+                                              fit: BoxFit.contain,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           );

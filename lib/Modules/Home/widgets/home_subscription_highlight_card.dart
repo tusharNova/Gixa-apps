@@ -117,24 +117,28 @@ class _SubscriptionPopupCardState extends State<SubscriptionPopupCard> {
                 ),
 
                 // Content
-                Padding(
-                  padding: EdgeInsets.all(contentPadding),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _buildTopBar(isDark),
-                      const SizedBox(height: 14),
-                      _buildHero(isCompact, isDark),
-                      const SizedBox(height: 16),
-                      _buildChips(isDark),
-                      const SizedBox(height: 20),
-                      _buildSectionLabel('CHOOSE YOUR PLAN', isDark),
-                      const SizedBox(height: 10),
-                      _buildPlanList(allPlans, isDark),
-                      const SizedBox(height: 18),
-                      _buildCTA(),
-                    ],
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onSubscribe,
+                  child: Padding(
+                    padding: EdgeInsets.all(contentPadding),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildTopBar(isDark),
+                        const SizedBox(height: 14),
+                        _buildHero(isCompact, isDark),
+                        const SizedBox(height: 16),
+                        _buildChips(isDark),
+                        const SizedBox(height: 20),
+                        _buildSectionLabel('CHOOSE YOUR PLAN', isDark),
+                        const SizedBox(height: 10),
+                        _buildPlanList(allPlans, isDark),
+                        const SizedBox(height: 18),
+                        _buildCTA(),
+                      ],
+                    ),
                   ),
                 ),
               ],
